@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persistent To-Do List with Date Filter</title>
+    <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+    <div class="todo-container">
+        <h1 id="app-title">Welcome! Please enter your name.</h1>
+        
+        <div class="user-section" id="user-section">
+            <input type="text" id="user-name-input" placeholder="Enter Your Name">
+            <button onclick="setUserName()">Set Name</button>
+        </div>
+
+        <hr id="user-separator">
+
+        <div id="task-controls" style="display: none;">
+            
+            <div class="selector-section" id="selector-section">
+                <div class="date-section">
+                    <label for="task-date">Task Date:</label>
+                    <input type="date" id="task-date">
+                    <p>Today is: <span id="current-date"></span></p>
+                </div>
+                
+                <div class="category-section">
+                    <label for="task-category">Category:</label>
+                    <select id="task-category">
+                        <option value="Personal">Personal 🏠</option>
+                        <option value="Professional">Professional 💼</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="sep" id="sep-1">
+
+            <div class="add-task-section" id="add-task-section">
+                <input type="text" id="task-title" placeholder="Task Title" required>
+                <textarea id="task-desc" placeholder="Task Description"></textarea>
+                <button onclick="addTask()">Add Task</button>
+            </div>
+
+            <hr class="sep" id="sep-2">
+
+            <div class="date-filter-section">
+                <h2>Filter Tasks by Date:</h2>
+                <input type="date" id="filter-date" onchange="renderTasks()">
+                <button onclick="clearFilter()">Show All Tasks</button>
+            </div>
+            
+            <hr class="sep" id="sep-3">
+        </div>
+
+        <div class="task-list" id="task-list">
+            </div>
+    </div>
+
+    <script>
+        // --- Global Elements and Data ---
+        const taskListEl = document.getElementById('task-list');
+        const taskDateEl = document.getElementById('task-date'); // Date for adding
+        const currentDateEl = document.getElementById('current-date');
+        const appTitleEl = document.getElementById('app-title');
+        const filterDateEl = document.getElementById('filter-date'); // Date for filtering
+        
+        // DOM elements for hiding/showing sections
+        const userSectionEl = document.getElementById('user-section');
+        const userSeparatorEl = document.getElementById('user-separator');
+        const taskControlsEl = document.getElementById('task-controls'); // New container for all task features
+
+        let tasks = []; // Array to store all task objects
+        let userName = '';
+
+
+        // ----------------------------------------------------
+        //  PERSISTENCE FUNCTIONS
+        // ----------------------------------------------------
+
+        function loadData() {
+            const storedTasks = localStorage.getItem('tasks');
+            const storedName = localStorage.getItem('userName');
+
+            if (storedTasks) {
+                tasks = JSON.parse(storedTasks);
+            }
+            if (storedName) {
+                userName = storedName;
+            }
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        /**
+         * Determines which screen to show based on whether the name is set.
+         */
+        function checkUserStatus() {
+            if (userName) {
+                appTitleEl.textContent = `Hello, ${userName}! Your To-Do List`;
+                userSectionEl.style.display = 'none';
+                userSeparatorEl.style.display = 'none';
+                
+                taskControlsEl.style.display = 'block'; // Show all task controls
+            } else {
+                appTitleEl.textContent = 'Welcome! Please enter your name.';
+                userSectionEl.style.display = 'flex';
+                userSeparatorEl.style.display = 'block';
+
+                taskControlsEl.style.display = 'none'; // Hide all task controls
+            }
+        }
+
+
+        // ----------------------------------------------------
+        //  INITIAL SETUP AND USER HANDLING
+        // ----------------------------------------------------
+        
+        function initDate() {
+            const today = new Date();
+            
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            currentDateEl.textContent = today.toLocaleDateString('en-US', options);
+
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+            
+            taskDateEl.value = todayStr;
+        }
+
+        function setUserName() {
+            const inputEl = document.getElementById('user-name-input');
+            const name = inputEl.value.trim();
+
+            if (name === "") {
+                alert("Please enter your name to start.");
+                return;
+            }
+
+            userName = name;
+            localStorage.setItem('userName', userName);
+            checkUserStatus();
+            renderTasks();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDate();
+            loadData();
+            checkUserStatus();
+            renderTasks();
+        });
+
+
+        // ----------------------------------------------------
+        //  TASK RENDERING AND FILTERING (UPDATED)
+        // ----------------------------------------------------
+
+        /**
+         * Clears the date filter and re-renders all tasks.
+         */
+        function clearFilter() {
+            filterDateEl.value = '';
+            renderTasks();
+        }
+
+        /**
+        * Renders tasks based on the current date filter.
+        */
+        function renderTasks() {
+            taskListEl.innerHTML = ''; 
+
+            // 1. Get the current filter date (YYYY-MM-DD)
+            const filterDate = filterDateEl.value; 
+
+            // 2. Filter the tasks array
+            const filteredTasks = tasks.filter(task => {
+                // If no filter date is set, show all tasks
+                if (!filterDate) {
+                    return true;
+                }
+                // Only show tasks where task.date matches the filterDate
+                return task.date === filterDate;
+            });
+
+            // Sort tasks by date (oldest first) before rendering
+            filteredTasks.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            if (filteredTasks.length === 0) {
+                 const message = document.createElement('p');
+                 message.style.textAlign = 'center';
+                 message.style.marginTop = '20px';
+                 message.textContent = filterDate ? `No tasks found for ${filterDate}.` : 'No tasks added yet.';
+                 taskListEl.appendChild(message);
+                 return;
+            }
+
+            // 3. Render the filtered tasks
+            filteredTasks.forEach((task, index) => {
+                // We must use the original index to perform mutations on the main 'tasks' array
+                const originalIndex = tasks.findIndex(t => t === task);
+
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item ${task.status}`; 
+                taskItem.setAttribute('data-id', originalIndex); // Use original index for actions
+
+                const isDone = task.status === 'done' ? 'checked' : '';
+
+                taskItem.innerHTML = `
+                    <div class="task-header">
+                        <input type="checkbox" ${isDone} class="status-checkbox" 
+                            onchange="toggleStatus(${originalIndex})">
+                        <span class="task-title">${task.title}</span>
+                        <div class="task-actions">
+                            <button class="edit-btn" onclick="editTask(${originalIndex})">Edit</button>
+                            <button class="save-btn" onclick="saveTask(${originalIndex})">Save</button>
+                            <button class="delete-btn" onclick="deleteTask(${originalIndex})">Delete</button>
+                        </div>
+                    </div>
+                    <p class="task-description">${task.description}</p>
+                    <div class="task-meta">
+                        <small>📅 Date: ${task.date}</small>
+                        <small>🏷️ Category: <strong>${task.category}</strong></small>
+                    </div>
+                `;
+                taskListEl.appendChild(taskItem);
+            });
+        }
+
+        // ----------------------------------------------------
+        //  CRUD OPERATIONS (Slightly modified to use original index for actions)
+        // ----------------------------------------------------
+
+        function addTask() {
+            const title = document.getElementById('task-title').value.trim();
+            const description = document.getElementById('task-desc').value.trim();
+            const date = taskDateEl.value;
+            const category = document.getElementById('task-category').value;
+
+            if (title === "") {
+                alert("Please enter a task title.");
+                return;
+            }
+            if (!userName) {
+                alert("Please set your name first!");
+                return;
+            }
+
+            const newTask = {
+                title: title,
+                description: description,
+                date: date,
+                category: category,
+                status: 'pending' 
+            };
+
+            tasks.push(newTask);
+            saveTasks();
+            renderTasks();
+
+            document.getElementById('task-title').value = '';
+            document.getElementById('task-desc').value = '';
+        }
+
+        function toggleStatus(index) {
+            const currentStatus = tasks[index].status;
+            tasks[index].status = currentStatus === 'done' ? 'pending' : 'done';
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            if (confirm(`Are you sure you want to delete the task: "${tasks[index].title}"?`)) {
+                tasks.splice(index, 1);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function editTask(index) {
+            const taskItem = document.querySelector(`.task-item[data-id="${index}"]`);
+            if (!taskItem) return;
+
+            const task = tasks[index];
+            taskItem.classList.add('editing');
+
+            const titleEl = taskItem.querySelector('.task-title');
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.value = task.title;
+            titleEl.replaceWith(titleInput);
+            
+            const descEl = taskItem.querySelector('.task-description');
+            const descTextarea = document.createElement('textarea');
+            descTextarea.value = task.description;
+            descEl.replaceWith(descTextarea);
+        }
+
+        function saveTask(index) {
+            const taskItem = document.querySelector(`.task-item[data-id="${index}"]`);
+            if (!taskItem) return;
+
+            // When in edit mode, the title/description elements are replaced by inputs/textareas
+            // We need to query for those replacements on the taskItem
+            const newTitle = taskItem.querySelector('input[type="text"]') ? taskItem.querySelector('input[type="text"]').value.trim() : tasks[index].title;
+            const newDesc = taskItem.querySelector('textarea') ? taskItem.querySelector('textarea').value.trim() : tasks[index].description;
+
+            if (newTitle === "") {
+                alert("Task title cannot be empty.");
+                return;
+            }
+
+            tasks[index].title = newTitle;
+            tasks[index].description = newDesc;
+
+            saveTasks();
+            renderTasks();
+        }
+    </script>
+</body>
+</html>

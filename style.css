@@ -1,0 +1,216 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f9;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.todo-container {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 650px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* User, Selector, and Filter Sections */
+.user-section, .selector-section, .date-filter-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+}
+
+/* Date Filter Specific Styling (NEW) */
+.date-filter-section h2 {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #555;
+    margin: 0;
+    flex-basis: 100%; /* Take up full width for the heading */
+    margin-bottom: 10px;
+}
+
+.date-filter-section input[type="date"] {
+    flex-grow: 1;
+    margin-right: 10px;
+    padding: 10px;
+}
+
+.date-filter-section button {
+    padding: 10px 15px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.date-filter-section button:hover {
+    background-color: #0056b3;
+}
+/* End Date Filter Styling */
+
+
+.user-section input {
+    flex-grow: 1;
+    margin-right: 10px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#task-date, #task-category {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#current-date {
+    font-weight: bold;
+    color: #007bff;
+}
+
+/* Add Task Section Styling */
+.add-task-section input[type="text"],
+.add-task-section textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.add-task-section button, .user-section button {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+.add-task-section button:hover, .user-section button:hover {
+    background-color: #218838;
+}
+
+/* Task List Item Styling */
+.task-item {
+    background: #e9ecef;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    border-left: 5px solid #007bff;
+    transition: all 0.3s;
+}
+
+.task-item.done {
+    background-color: #d4edda; 
+    border-left-color: #28a745; 
+    opacity: 0.7;
+}
+
+.task-item.done .task-title {
+    text-decoration: line-through;
+    color: #6c757d;
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.task-header > .status-checkbox {
+    margin-right: 10px;
+}
+
+.task-title {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #333;
+    flex-grow: 1; 
+}
+
+.task-description {
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+    color: #555;
+    margin-top: 5px;
+}
+
+.task-actions button {
+    padding: 6px 10px; 
+    margin-left: 8px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.9em; 
+    transition: opacity 0.3s;
+    min-width: 55px; 
+    text-align: center;
+}
+
+.edit-btn {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.save-btn {
+    display: none; 
+    background-color: #007bff;
+    color: white;
+}
+
+/* Edit Mode Styling */
+.task-item.editing input[type="text"],
+.task-item.editing textarea {
+    width: 100%;
+    padding: 5px;
+    margin: 5px 0;
+    border: 1px solid #007bff;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+.task-item.editing .task-title,
+.task-item.editing .task-description,
+.task-item.editing .edit-btn,
+.task-item.editing .status-checkbox,
+.task-item.editing .task-meta {
+    display: none;
+}
+
+.task-item.editing .save-btn {
+    display: inline-block;
+}
